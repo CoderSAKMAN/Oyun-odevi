@@ -94779,7 +94779,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a750ee1a19004249b40a7377b90ad0a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossGate
-  BossSceneName: Boss3
+  BossSceneName: Boss1
   interactionText: {fileID: 192207135}
   interactionString: "Boss'a sald\u0131rmak i\xE7in 'E' tu\u015Funa bas\u0131n\u0131z."
   panel: {fileID: 1879054615}
@@ -94815,7 +94815,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a750ee1a19004249b40a7377b90ad0a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossGate
-  BossSceneName: Boss2
+  BossSceneName: Boss1
   interactionText: {fileID: 192207135}
   interactionString: "Boss'a sald\u0131rmak i\xE7in 'E' tu\u015Funa bas\u0131n\u0131z."
   panel: {fileID: 1879054615}

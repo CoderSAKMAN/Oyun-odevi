@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -110,6 +111,7 @@ public class GolemBoss : MonoBehaviour
     private bool hasDealtDamageThisAttack;
 
     private float dyingStartTime;
+    private float dyingStateEnteredTime;
     private bool dyingStateEntered;
     private bool deathCompleted;
 
@@ -119,6 +121,9 @@ public class GolemBoss : MonoBehaviour
     private readonly List<AttackType> candidateAttacks = new List<AttackType>(3);
     private readonly RaycastHit[] groundHits = new RaycastHit[4];
     private readonly RaycastHit[] obstacleHits = new RaycastHit[8];
+
+    public event Action<float, float> OnHealthChanged;
+    public event Action OnDeathCompleted;
 
     public BossState CurrentState => currentState;
     public float CurrentHealth => currentHealth;
@@ -154,6 +159,8 @@ public class GolemBoss : MonoBehaviour
 
         if (playerTransform != null)
             cachedTargetPosition = playerTransform.position;
+
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
     private void Update()
@@ -510,7 +517,7 @@ public class GolemBoss : MonoBehaviour
         if (swipingReady && distance <= swipingRange * 0.75f && candidateAttacks.Contains(AttackType.Swiping))
             return AttackType.Swiping;
 
-        int randomIndex = Random.Range(0, candidateAttacks.Count);
+        int randomIndex = UnityEngine.Random.Range(0, candidateAttacks.Count);
         return candidateAttacks[randomIndex];
     }
 
@@ -681,6 +688,7 @@ public class GolemBoss : MonoBehaviour
             return;
 
         currentHealth = Mathf.Max(0f, currentHealth - damage);
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
 
         if (currentHealth <= 0f)
             EnterDying();
@@ -719,21 +727,29 @@ public class GolemBoss : MonoBehaviour
         AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
         if (stateInfo.shortNameHash == DyingStateHash)
         {
-            dyingStateEntered = true;
+            if (!dyingStateEntered)
+            {
+                dyingStateEntered = true;
+                dyingStateEnteredTime = Time.time;
+            }
+
             if (!animator.IsInTransition(0) && stateInfo.normalizedTime >= 0.98f)
             {
                 CompleteDeath();
                 return;
             }
+
+            if (Time.time - dyingStateEnteredTime >= deathFallbackDuration)
+                CompleteDeath();
         }
         else if (dyingStateEntered && !animator.IsInTransition(0))
         {
             CompleteDeath();
-            return;
         }
-
-        if (Time.time - dyingStartTime >= deathFallbackDuration)
+        else if (!dyingStateEntered && Time.time - dyingStartTime >= deathFallbackDuration + attackFallbackTimeout)
+        {
             CompleteDeath();
+        }
     }
 
     private void CompleteDeath()
@@ -742,6 +758,7 @@ public class GolemBoss : MonoBehaviour
             return;
 
         deathCompleted = true;
+        OnDeathCompleted?.Invoke();
 
         if (destroyOnDeath)
             Destroy(gameObject);
